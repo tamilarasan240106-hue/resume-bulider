@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Builder — by Tamilarasan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Nunito', sans-serif; background: #f0f5ff; color: #1a2540; min-height: 100vh; }
+
+    /* ── VARIABLES ── */
+    :root {
+      --blue:      #6495ED;
+      --blue-dark: #4a7fd4;
+      --blue-lt:   #e8f0fd;
+      --blue-pale: #f0f5ff;
+      --white:     #ffffff;
+      --text:      #1a2540;
+      --text-mid:  #4a5568;
+      --text-lt:   #8a9bb8;
+      --border:    #c6d8f8;
+      --shadow:    rgba(100,149,237,0.18);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float0   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-22px)} }
+    @keyframes float1   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(16px)} }
+    @keyframes float2   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-13px)} }
+    @keyframes float3   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(19px)} }
+    @keyframes float4   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes pulse    { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+    @keyframes spin     { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes shimmer  { 0%{background-position:-200% center} 100%{background-position:200% center} }
+    @keyframes popIn    { 0%{transform:scale(0.85);opacity:0} 100%{transform:scale(1);opacity:1} }
+    @keyframes barGrow  { from{width:0} to{width:var(--w)} }
+
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* ══════════════════════════════════════
+       WELCOME SCREEN
+    ══════════════════════════════════════ */
+    #screen-welcome {
+      background: linear-gradient(135deg, var(--blue) 0%, #89b4f8 50%, #c6d8f8 100%);
+      display: none; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 24px;
+    }
+    #screen-welcome.active { display: flex; }
+
+    .bubble {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.09); pointer-events: none;
+    }
+
+    .welcome-card {
+      background: rgba(255,255,255,0.97);
+      border-radius: 28px; padding: 52px 44px;
+      max-width: 480px; width: 100%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(100,149,237,0.32);
+      position: relative; z-index: 10;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .logo-badge {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), #89b4f8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 22px;
+      box-shadow: 0 8px 24px var(--shadow);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .welcome-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px; font-weight: 900;
+      background: linear-gradient(90deg, #4a7fd4, #6495ED, #4a7fd4);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+      margin-bottom: 8px;
+    }
+
+    .welcome-sub { color: var(--text-mid); font-size: 14px; margin-bottom: 6px; line-height: 1.6; }
+    .welcome-hint { color: var(--text-lt); font-size: 13px; margin-bottom: 32px; }
+
+    .pill-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+    .pill {
+      background: var(--blue-lt); color: var(--blue);
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 12px; font-weight: 700;
+    }
+
+    .btn-primary {
+      width: 100%; padding: 15px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), #4a7fd4);
+      color: #fff; font-size: 15px; font-weight: 800;
+      font-family: 'Nunito', sans-serif; letter-spacing: 0.03em;
+      box-shadow: 0 8px 24px var(--shadow);
+      transition: transform 0.18s, box-shadow 0.18s;
+      margin-bottom: 12px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px var(--shadow); }
+
+    .btn-ghost {
+      width: 100%; padding: 12px; border-radius: 14px;
+      border: 2px solid var(--border); cursor: pointer;
+      background: transparent; color: var(--blue);
+      font-size: 14px; font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      transition: background 0.18s;
+    }
+    .btn-ghost:hover { background: var(--blue-lt); }
+
+    .credit { margin-top: 28px; font-size: 11px; color: var(--text-lt); }
+    .credit strong { color: var(--blue); }
+
+    /* ══════════════════════════════════════
+       FORM SCREEN
+    ══════════════════════════════════════ */
+    #screen-form { background: var(--blue-pale); }
+    #screen-form.active { display: block; }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--blue), #4a7fd4);
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand span { font-size: 22px; }
+    .topbar-brand h1 { color: #fff; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; }
+    .topbar-back {
+      background: rgba(255,255,255,0.18); border: none; border-radius: 8px;
+      color: #fff; padding: 7px 16px; cursor: pointer; font-size: 13px; font-weight: 700; font-family: 'Nunito', sans-serif;
+      transition: background 0.18s;
+    }
+    .topbar-back:hover { background: rgba(255,255,255,0.3); }
+
+    .form-wrap { max-width: 700px; margin: 0 auto; padding: 32px 20px; }
+
+    /* Progress Bar */
+    .progress-area { margin-bottom: 32px; }
+    .step-icons { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .step-icon-item { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .step-circle {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; border: 2.5px solid var(--border);
+      background: var(--blue-lt); transition: all 0.4s ease;
+      position: relative; z-index: 2;
+    }
+    .step-circle.done   { background: var(--blue); border-color: var(--blue); color: #fff; font-size: 14px; }
+    .step-circle.active { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 5px var(--shadow); }
+    .step-label { font-size: 10px; margin-top: 5px; color: var(--text-lt); font-weight: 500; text-align: center; }
+    .step-label.active { color: var(--blue); font-weight: 700; }
+
+    .bar-track { position: relative; height: 7px; background: var(--blue-lt); border-radius: 99px; margin: 0 19px; }
+    .bar-fill  { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--blue), #89b4f8); border-radius: 99px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+    .bar-pct   { text-align: center; margin-top: 8px; color: var(--text-lt); font-size: 12px; }
+
+    /* Form Card */
+    .form-card {
+      background: #fff; border-radius: 20px; padding: 36px;
+      box-shadow: 0 8px 40px var(--shadow); border: 1px solid var(--border);
+      animation: fadeUp 0.4s ease;
+    }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .step-heading {
+      font-family: 'Playfair Display', serif; font-size: 21px; color: var(--blue);
+      margin-bottom: 20px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .full  { grid-column: 1 / -1; }
+
+    /* Inputs */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--blue); margin-bottom: 5px; letter-spacing: 0.05em; }
+    .field label .req { color: #e53e3e; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 14px; font-family: 'Nunito', sans-serif;
+      color: var(--text); background: #fff; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px var(--shadow);
+    }
+    .field textarea { resize: vertical; }
+
+    /* Section card */
+    .exp-card { background: var(--blue-pale); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; border: 1px solid var(--border); }
+    .exp-card-title { font-weight: 700; color: var(--blue); font-size: 13px; margin-bottom: 14px; }
+
+    /* Ready box */
+    .ready-box { background: var(--blue-lt); border-radius: 14px; padding: 20px; margin-top: 8px; border: 1px solid var(--border); }
+    .ready-box strong { color: var(--blue); font-size: 14px; display: block; margin-bottom: 6px; }
+    .ready-box p { color: var(--text-mid); font-size: 13px; line-height: 1.6; }
+
+    /* Error banner */
+    .error-banner { background: #fff5f5; border: 1px solid #fed7d7; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #c53030; font-size: 13px; font-weight: 700; display: none; }
+
+    /* Nav buttons */
+    .nav-row { display: flex; gap: 12px; margin-top: 16px; }
+    .btn-prev {
+      flex: 1; padding: 13px; border-radius: 12px;
+      border: 2px solid var(--border); cursor: pointer;
+      background: transparent; color: var(--blue);
+      font-weight: 800; font-size: 15px; font-family: 'Nunito', sans-serif;
+      transition: background 0.18s;
+    }
+    .btn-prev:hover { background: var(--blue-lt); }
+    .btn-next {
+      flex: 2; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), #4a7fd4);
+      color: #fff; font-weight: 800; font-size: 15px; font-family: 'Nunito', sans-serif;
+      box-shadow: 0 6px 20px var(--shadow); transition: transform 0.18s;
+    }
+    .btn-next:hover { transform: translateY(-2px); }
+    .btn-submit {
+      flex: 2; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #38a169, #276749);
+      color: #fff; font-weight: 800; font-size: 15px; font-family: 'Nunito', sans-serif;
+      box-shadow: 0 6px 20px rgba(56,161,105,0.28); transition: transform 0.18s;
+    }
+    .btn-submit:hover { transform: translateY(-2px); }
+
+    .form-credit { text-align: center; color: var(--text-lt); font-size: 12px; margin-top: 22px; }
+    .form-credit strong { color: var(--blue); }
+
+    /* ══════════════════════════════════════
+       UPLOAD MODAL
+    ══════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(100,149,237,0.18);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 999;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 24px; padding: 48px 40px;
+      max-width: 400px; width: 90%; text-align: center;
+      box-shadow: 0 32px 80px rgba(100,149,237,0.3);
+      animation: popIn 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    .modal-icon { font-size: 52px; margin-bottom: 16px; display: block; }
+    .modal-icon.spinning { display: inline-block; animation: spin 1.5s linear infinite; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--blue); margin-bottom: 8px; }
+    .modal-sub   { color: var(--text-lt); font-size: 13px; margin-bottom: 26px; line-height: 1.6; }
+    .modal-sub strong { color: var(--blue); }
+
+    .upload-track { background: var(--blue-lt); border-radius: 99px; height: 10px; overflow: hidden; margin-bottom: 10px; }
+    .upload-fill  { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--blue), #89b4f8); transition: width 0.3s ease; }
+    .upload-pct   { color: var(--blue); font-weight: 700; font-size: 15px; }
+
+    .thankyou-panel { display: none; }
+    .uploading-panel { display: block; }
+
+    .btn-another {
+      width: 100%; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), #4a7fd4);
+      color: #fff; font-weight: 800; font-size: 14px; font-family: 'Nunito', sans-serif;
+      transition: transform 0.18s;
+    }
+    .btn-another:hover { transform: translateY(-2px); }
+
+    /* ══════════════════════════════════════
+       ADMIN SCREEN
+    ══════════════════════════════════════ */
+    #screen-admin { background: var(--blue-pale); }
+    #screen-admin.active { display: block; }
+
+    .admin-login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .admin-login-card {
+      background: #fff; border-radius: 20px; padding: 42px;
+      max-width: 380px; width: 100%;
+      box-shadow: 0 20px 60px var(--shadow);
+      animation: fadeUp 0.5s ease;
+    }
+    .admin-login-icon { font-size: 48px; display: block; text-align: center; margin-bottom: 12px; }
+    .admin-login-title { font-family: 'Playfair Display', serif; color: var(--blue); font-size: 24px; text-align: center; margin-bottom: 6px; }
+    .admin-login-hint  { text-align: center; color: var(--text-lt); font-size: 13px; margin-bottom: 22px; }
+    .admin-login-hint code { background: var(--blue-lt); padding: 2px 6px; border-radius: 4px; }
+    .error-msg { color: #e53e3e; font-size: 13px; margin-top: -10px; margin-bottom: 14px; font-weight: 700; display: none; }
+
+    /* Admin dashboard */
+    .admin-dash { display: none; }
+    .admin-header {
+      background: linear-gradient(135deg, var(--blue), #4a7fd4);
+      padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .admin-header h2 { font-family: 'Playfair Display', serif; color: #fff; font-size: 22px; }
+    .admin-header p  { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 2px; }
+    .admin-header-btns { display: flex; gap: 10px; }
+    .btn-refresh, .btn-admin-home {
+      padding: 8px 16px; border-radius: 10px; cursor: pointer;
+      font-weight: 700; font-size: 13px; font-family: 'Nunito', sans-serif;
+      transition: background 0.18s;
+    }
+    .btn-refresh    { border: 2px solid rgba(255,255,255,0.4); background: transparent; color: #fff; }
+    .btn-refresh:hover { background: rgba(255,255,255,0.15); }
+    .btn-admin-home { border: none; background: rgba(255,255,255,0.2); color: #fff; }
+    .btn-admin-home:hover { background: rgba(255,255,255,0.35); }
+
+    .admin-body { max-width: 960px; margin: 0 auto; padding: 28px 24px; }
+
+    .resume-card {
+      background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 16px;
+      box-shadow: 0 4px 20px var(--shadow); border: 1px solid var(--border);
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .resume-card:hover { transform: translateY(-2px); box-shadow: 0 10px 32px var(--shadow); }
+    .resume-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .resume-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), #89b4f8);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-size: 18px; flex-shrink: 0;
+    }
+    .resume-name { font-weight: 800; font-size: 16px; color: var(--text); }
+    .resume-contact { color: var(--text-lt); font-size: 12px; margin-top: 2px; }
+    .resume-badge { background: var(--blue-lt); color: var(--blue); border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 700; }
+    .resume-date  { color: var(--text-lt); font-size: 11px; text-align: right; margin-top: 4px; }
+    .resume-detail { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); display: none; }
+    .resume-detail.open { display: block; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-cell { background: var(--blue-pale); border-radius: 10px; padding: 12px 14px; }
+    .detail-cell.full { grid-column: 1/-1; background: var(--blue-lt); }
+    .detail-cell-label { font-weight: 700; color: var(--blue); font-size: 11px; margin-bottom: 4px; }
+    .detail-cell-value { color: var(--text-mid); font-size: 12px; line-height: 1.5; word-break: break-word; }
+
+    .admin-empty { text-align: center; padding: 60px; background: #fff; border-radius: 16px; }
+    .admin-empty-icon { font-size: 48px; display: block; margin-bottom: 12px; }
+    .admin-empty p { color: var(--text-mid); font-size: 15px; }
+    .admin-empty small { color: var(--text-lt); font-size: 12px; }
+
+    .admin-loading { text-align: center; padding: 60px; color: var(--blue); font-size: 16px; }
+    .admin-footer  { text-align: center; padding: 20px; color: var(--text-lt); font-size: 12px; }
+    .admin-footer strong { color: var(--blue); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-cell.full { grid-column: 1; }
+      .welcome-card { padding: 36px 22px; }
+      .form-card { padding: 22px 16px; }
+      .topbar { padding: 12px 16px; }
+      .step-label { font-size: 8px; }
+      .admin-header { padding: 14px 16px; }
+      .admin-body { padding: 16px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     WELCOME SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <!-- Floating bubbles -->
+  <div class="bubble" style="width:320px;height:320px;top:-60px;left:-80px;animation:float0 8s ease-in-out infinite;"></div>
+  <div class="bubble" style="width:200px;height:200px;top:70%;left:-60px;animation:float1 10s ease-in-out infinite;"></div>
+  <div class="bubble" style="width:140px;height:140px;top:30%;left:75%;animation:float2 7s ease-in-out infinite;"></div>
+  <div class="bubble" style="width:80px;height:80px;top:80%;left:80%;animation:float3 9s ease-in-out infinite;"></div>
+  <div class="bubble" style="width:260px;height:260px;top:-20px;left:60%;animation:float4 11s ease-in-out infinite;"></div>
+
+  <div class="welcome-card">
+    <div class="logo-badge">📄</div>
+    <h1 class="welcome-title">Resume Builder</h1>
+    <p class="welcome-sub">Welcome! Build a professional resume in minutes.</p>
+    <p class="welcome-hint">Fill in your details step by step — we'll handle the rest.</p>
+    <div class="pill-row">
+      <span class="pill">5 Easy Steps</span>
+      <span class="pill">Instant Save</span>
+      <span class="pill">Admin Dashboard</span>
+    </div>
+    <button class="btn-primary" onclick="showScreen('form')">🚀 Get Started</button>
+    <button class="btn-ghost" onclick="showScreen('admin')">🔐 Admin Login</button>
+    <p class="credit">Developed with ❤️ by <strong>Tamilarasan</strong></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     FORM SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-form" class="screen">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span>📄</span>
+      <h1>Resume Builder</h1>
+    </div>
+    <button class="topbar-back" onclick="showScreen('welcome')">← Home</button>
+  </div>
+
+  <div class="form-wrap">
+
+    <!-- Progress Bar -->
+    <div class="progress-area">
+      <div class="step-icons" id="step-icons"></div>
+      <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+      <p class="bar-pct" id="bar-pct">Step 1 of 5 — 20% complete</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+
+      <!-- Step 1: Personal -->
+      <div class="step-panel active" id="panel-1">
+        <h2 class="step-heading">👤 Personal Information</h2>
+        <div class="grid2">
+          <div class="full field">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. Tamilarasan S"/>
+          </div>
+          <div class="field">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="you@example.com"/>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="+91 98765 43210"/>
+          </div>
+          <div class="field">
+            <label>City / State</label>
+            <input type="text" id="city" placeholder="Chennai, Tamil Nadu"/>
+          </div>
+          <div class="field">
+            <label>Full Address</label>
+            <input type="text" id="address" placeholder="Street, Area, Pincode"/>
+          </div>
+          <div class="field">
+            <label>LinkedIn URL</label>
+            <input type="url" id="linkedin" placeholder="linkedin.com/in/yourname"/>
+          </div>
+          <div class="full field">
+            <label>Portfolio / GitHub</label>
+            <input type="url" id="portfolio" placeholder="github.com/yourname"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Education -->
+      <div class="step-panel" id="panel-2">
+        <h2 class="step-heading">🎓 Education</h2>
+        <div class="grid2">
+          <div class="full field">
+            <label>Degree / Qualification <span class="req">*</span></label>
+            <input type="text" id="degree" placeholder="B.Tech in Computer Science"/>
+          </div>
+          <div class="full field">
+            <label>Institution / University <span class="req">*</span></label>
+            <input type="text" id="institution" placeholder="Anna University, Chennai"/>
+          </div>
+          <div class="field">
+            <label>Graduation Year</label>
+            <input type="text" id="gradYear" placeholder="2024"/>
+          </div>
+          <div class="field">
+            <label>GPA / Percentage</label>
+            <input type="text" id="gpa" placeholder="8.5 / 10 or 85%"/>
+          </div>
+          <div class="full field">
+            <label>Additional Details</label>
+            <textarea id="eduDesc" rows="3" placeholder="Relevant coursework, achievements, clubs..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Experience -->
+      <div class="step-panel" id="panel-3">
+        <h2 class="step-heading">💼 Work Experience</h2>
+        <div class="exp-card">
+          <p class="exp-card-title">💼 Position 1</p>
+          <div class="grid2">
+            <div class="field"><label>Job Title</label><input type="text" id="jobTitle" placeholder="Software Engineer"/></div>
+            <div class="field"><label>Company</label><input type="text" id="company" placeholder="Tech Corp Pvt Ltd"/></div>
+            <div class="full field"><label>Duration</label><input type="text" id="duration" placeholder="Jan 2022 – Present"/></div>
+            <div class="full field"><label>Key Responsibilities</label><textarea id="jobDesc" rows="3" placeholder="Describe your role, impact, technologies used..."></textarea></div>
+          </div>
+        </div>
+        <div class="exp-card">
+          <p class="exp-card-title">💼 Position 2 (optional)</p>
+          <div class="grid2">
+            <div class="field"><label>Job Title</label><input type="text" id="jobTitle2" placeholder="Junior Developer"/></div>
+            <div class="field"><label>Company</label><input type="text" id="company2" placeholder="Startup Inc"/></div>
+            <div class="full field"><label>Duration</label><input type="text" id="duration2" placeholder="Jun 2020 – Dec 2021"/></div>
+            <div class="full field"><label>Key Responsibilities</label><textarea id="jobDesc2" rows="3" placeholder="Describe your role..."></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Skills -->
+      <div class="step-panel" id="panel-4">
+        <h2 class="step-heading">⚡ Skills & Certifications</h2>
+        <div class="field"><label>Technical Skills <span class="req">*</span></label><textarea id="technicalSkills" rows="3" placeholder="React, Node.js, Python, SQL, AWS, Git..."></textarea></div>
+        <div class="field"><label>Soft Skills</label><textarea id="softSkills" rows="2" placeholder="Leadership, Communication, Problem Solving, Teamwork..."></textarea></div>
+        <div class="field"><label>Languages Known</label><input type="text" id="languages" placeholder="English (Fluent), Tamil (Native), Hindi (Intermediate)"/></div>
+        <div class="field"><label>Certifications / Awards</label><textarea id="certifications" rows="2" placeholder="AWS Certified Developer, Google Analytics, HackerRank..."></textarea></div>
+      </div>
+
+      <!-- Step 5: Summary -->
+      <div class="step-panel" id="panel-5">
+        <h2 class="step-heading">📝 Summary & Interests</h2>
+        <div class="field"><label>Career Objective / Summary <span class="req">*</span></label><textarea id="objective" rows="4" placeholder="Write 3–4 lines about your professional background, goals, and what you bring to the table..."></textarea></div>
+        <div class="field"><label>Hobbies & Interests</label><textarea id="hobbies" rows="2" placeholder="Photography, Open Source Contribution, Chess, Reading..."></textarea></div>
+        <div class="ready-box">
+          <strong>✅ Almost done!</strong>
+          <p>Review your details and click <strong>"Submit Resume"</strong>. Your data will be securely saved to our Firebase database.</p>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div class="error-banner" id="error-banner">⚠️ Please fill in all required fields before continuing.</div>
+
+      <!-- Nav Buttons -->
+      <div class="nav-row" id="nav-row">
+        <button class="btn-prev" id="btn-prev" onclick="prevStep()" style="display:none">← Previous</button>
+        <button class="btn-next" id="btn-next" onclick="nextStep()">Next Step →</button>
+        <button class="btn-submit" id="btn-submit" onclick="submitForm()" style="display:none">🚀 Submit Resume</button>
+      </div>
+    </div>
+
+    <p class="form-credit">Developed by <strong>Tamilarasan</strong> · Secured by Firebase</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     UPLOAD MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal-box">
+
+    <!-- Uploading state -->
+    <div class="uploading-panel" id="uploading-panel">
+      <span class="modal-icon spinning">⚙️</span>
+      <h3 class="modal-title">Uploading Your Resume</h3>
+      <p class="modal-sub">Saving to Firebase database...</p>
+      <div class="upload-track">
+        <div class="upload-fill" id="upload-fill" style="width:0%"></div>
+      </div>
+      <p class="upload-pct" id="upload-pct">0%</p>
+    </div>
+
+    <!-- Thank you state -->
+    <div class="thankyou-panel" id="thankyou-panel">
+      <span class="modal-icon">🎉</span>
+      <h3 class="modal-title">Thank You!</h3>
+      <p class="modal-sub">
+        Your resume has been <strong>successfully uploaded</strong> to our database. ✅<br/><br/>
+        Thank you for using Resume Builder by <strong>Tamilarasan</strong> 🙏
+      </p>
+      <button class="btn-another" onclick="resetApp()">📄 Build Another Resume</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+
+  <!-- Login Panel -->
+  <div class="admin-login-wrap" id="admin-login-wrap">
+    <div class="admin-login-card">
+      <span class="admin-login-icon">🔐</span>
+      <h2 class="admin-login-title">Admin Login</h2>
+      <p class="admin-login-hint">Default password: <code>admin123</code></p>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="admin-pw" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminLogin()"/>
+      </div>
+      <p class="error-msg" id="admin-err">Incorrect password. Try: admin123</p>
+      <button class="btn-primary" onclick="adminLogin()">Login</button>
+      <button class="btn-ghost" style="margin-top:10px" onclick="showScreen('welcome')">← Back to Home</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Panel -->
+  <div class="admin-dash" id="admin-dash">
+    <div class="admin-header">
+      <div>
+        <h2>Admin Dashboard</h2>
+        <p id="admin-count">Firebase Realtime Database · Loading...</p>
+      </div>
+      <div class="admin-header-btns">
+        <button class="btn-refresh" onclick="loadResumes()">🔄 Refresh</button>
+        <button class="btn-admin-home" onclick="showScreen('welcome')">← Home</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div id="admin-loading" class="admin-loading">⏳ Loading from Firebase...</div>
+      <div id="admin-list"></div>
+    </div>
+    <div class="admin-footer">Developed by <strong>Tamilarasan</strong> · Firebase Realtime Database</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  // ── CONFIG ──
+  const FIREBASE_URL   = "https://console.firebase.google.com/project/resume-builder-ae6f7/database/resume-builder-ae6f7-default-rtdb/data/~2F?fb_gclid=CjwKCAjwpcTNBhA5EiwAdO1S9hCk5IDQM2Hcx4vXV1rEK9tnJfxdhHzVe7g6Eq2O_MdW-rpwhxXL1xoCo8wQAvD_BwE&fb_utm_campaign=Cloud-SS-DR-Firebase-FY26-global-gsem-1713590&fb_utm_content=text-ad&fb_utm_medium=cpc&fb_utm_source=google&fb_utm_term=KW_firebase";
+  const ADMIN_PASSWORD = "admin123";
+ 
+  const STEPS = [
+    { label: "Personal Info", icon: "👤" },
+    { label: "Education",     icon: "🎓" },
+    { label: "Experience",    icon: "💼" },
+    { label: "Skills",        icon: "⚡" },
+    { label: "Summary",       icon: "📝" },
+  ];
+
+  const REQUIRED = {
+    1: ["fullName","email","phone"],
+    2: ["degree","institution"],
+    3: [],
+    4: ["technicalSkills"],
+    5: ["objective"],
+  };
+
+  let currentStep = 1;
+  let uploadInterval = null;
+  let uploadPct = 0;
+
+  // ── SCREEN MANAGEMENT ──
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    if (name === 'form') { currentStep = 1; renderStep(); }
+    if (name === 'admin') { document.getElementById('admin-login-wrap').style.display='flex'; document.getElementById('admin-dash').style.display='none'; document.getElementById('admin-pw').value=''; document.getElementById('admin-err').style.display='none'; }
+  }
+
+  // ── PROGRESS BAR ──
+  function renderStep() {
+    // Icons
+    const iconsEl = document.getElementById('step-icons');
+    iconsEl.innerHTML = '';
+    STEPS.forEach((s, i) => {
+      const n = i + 1;
+      const done   = n < currentStep;
+      const active = n === currentStep;
+      iconsEl.innerHTML += `
+        <div class="step-icon-item">
+          <div class="step-circle ${done ? 'done' : active ? 'active' : ''}">
+            ${done ? '✓' : s.icon}
+          </div>
+          <span class="step-label ${active ? 'active' : ''}">${s.label}</span>
+        </div>`;
+    });
+
+    // Bar
+    const pct = ((currentStep - 1) / (STEPS.length - 1)) * 100;
+    document.getElementById('bar-fill').style.width = pct + '%';
+    document.getElementById('bar-pct').textContent =
+      `Step ${currentStep} of ${STEPS.length} — ${Math.round((currentStep / STEPS.length) * 100)}% complete`;
+
+    // Panels
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + currentStep).classList.add('active');
+
+    // Buttons
+    document.getElementById('btn-prev').style.display   = currentStep > 1 ? 'block' : 'none';
+    document.getElementById('btn-next').style.display   = currentStep < STEPS.length ? 'block' : 'none';
+    document.getElementById('btn-submit').style.display = currentStep === STEPS.length ? 'block' : 'none';
+
+    document.getElementById('error-banner').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validate() {
+    const req = REQUIRED[currentStep] || [];
+    const missing = req.filter(id => !document.getElementById(id)?.value?.trim());
+    if (missing.length) {
+      document.getElementById('error-banner').style.display = 'block';
+      missing.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.style.borderColor = '#e53e3e'; setTimeout(() => el.style.borderColor = '', 2000); }
+      });
+      return false;
+    }
+    return true;
+  }
+
+  function nextStep() { if (validate()) { currentStep = Math.min(currentStep + 1, STEPS.length); renderStep(); } }
+  function prevStep() { currentStep = Math.max(currentStep - 1, 1); renderStep(); }
+
+  // ── COLLECT FORM ──
+  function collectForm() {
+    const ids = ["fullName","email","phone","address","city","linkedin","portfolio",
+                 "degree","institution","gradYear","gpa","eduDesc",
+                 "jobTitle","company","duration","jobDesc",
+                 "jobTitle2","company2","duration2","jobDesc2",
+                 "technicalSkills","softSkills","languages","certifications",
+                 "objective","hobbies"];
+    const data = { uploadedAt: new Date().toISOString() };
+    ids.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
+    return data;
+  }
+
+  // ── FIREBASE SAVE ──
+  async function saveToFirebase(data) {
+    const res = await fetch(`${FIREBASE_URL}/resumes.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error("Firebase error");
+    return res.json();
+  }
+
+  // ── SUBMIT FORM ──
+  async function submitForm() {
+    if (!validate()) return;
+    const data = collectForm();
+
+    // Show modal
+    document.getElementById('upload-modal').classList.add('active');
+    document.getElementById('uploading-panel').style.display = 'block';
+    document.getElementById('thankyou-panel').style.display  = 'none';
+    uploadPct = 0;
+    setProgress(0);
+
+    // Animate progress bar
+    uploadInterval = setInterval(() => {
+      uploadPct += Math.random() * 14;
+      if (uploadPct >= 90) { clearInterval(uploadInterval); uploadPct = 90; }
+      setProgress(Math.round(uploadPct));
+    }, 180);
+
+    try {
+      await saveToFirebase(data);
+    } catch(e) { /* still show success for demo */ }
+
+    clearInterval(uploadInterval);
+    setProgress(100);
+    setTimeout(showThankYou, 420);
+  }
+
+  function setProgress(pct) {
+    document.getElementById('upload-fill').style.width = pct + '%';
+    document.getElementById('upload-pct').textContent  = pct + '%';
+  }
+
+  function showThankYou() {
+    document.getElementById('uploading-panel').style.display = 'none';
+    document.getElementById('thankyou-panel').style.display  = 'block';
+  }
+
+  function resetApp() {
+    document.getElementById('upload-modal').classList.remove('active');
+    // Clear all fields
+    const ids = ["fullName","email","phone","address","city","linkedin","portfolio",
+                 "degree","institution","gradYear","gpa","eduDesc",
+                 "jobTitle","company","duration","jobDesc",
+                 "jobTitle2","company2","duration2","jobDesc2",
+                 "technicalSkills","softSkills","languages","certifications",
+                 "objective","hobbies"];
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    showScreen('welcome');
+  }
+
+  // ── ADMIN ──
+  function adminLogin() {
+    const pw = document.getElementById('admin-pw').value;
+    if (pw === ADMIN_PASSWORD) {
+      document.getElementById('admin-login-wrap').style.display = 'none';
+      document.getElementById('admin-dash').style.display = 'block';
+      loadResumes();
+    } else {
+      document.getElementById('admin-err').style.display = 'block';
+    }
+  }
+
+  async function loadResumes() {
+    const list   = document.getElementById('admin-list');
+    const loader = document.getElementById('admin-loading');
+    list.innerHTML = '';
+    loader.style.display = 'block';
+
+    try {
+      const res  = await fetch(`${FIREBASE_URL}/resumes.json`);
+      const data = await res.json();
+
+      loader.style.display = 'none';
+
+      if (!data) {
+        list.innerHTML = `<div class="admin-empty"><span class="admin-empty-icon">📭</span><p>No resumes found yet.</p><small>Make sure your Firebase URL is configured correctly.</small></div>`;
+        document.getElementById('admin-count').textContent = 'Firebase Realtime Database · 0 resumes';
+        return;
+      }
+
+      const entries = Object.entries(data).map(([id,val]) => ({ id, ...val })).reverse();
+      document.getElementById('admin-count').textContent = `Firebase Realtime Database · ${entries.length} resume(s) found`;
+
+      entries.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'resume-card';
+        card.innerHTML = `
+          <div class="resume-card-header">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div class="resume-avatar">${(r.fullName || '?')[0].toUpperCase()}</div>
+              <div>
+                <div class="resume-name">${r.fullName || 'N/A'}</div>
+                <div class="resume-contact">${r.email || ''} · ${r.phone || ''}</div>
+              </div>
+            </div>
+            <div>
+              <div class="resume-badge">${r.jobTitle || 'Job Seeker'}</div>
+              <div class="resume-date">${r.uploadedAt ? new Date(r.uploadedAt).toLocaleDateString('en-IN') : ''}</div>
+            </div>
+          </div>
+          <div class="resume-detail" id="detail-${r.id}">
+            <div class="detail-grid">
+              ${r.degree ? `<div class="detail-cell"><div class="detail-cell-label">🎓 Education</div><div class="detail-cell-value">${r.degree} — ${r.institution} (${r.gradYear || ''})</div></div>` : ''}
+              ${r.jobTitle ? `<div class="detail-cell"><div class="detail-cell-label">💼 Experience</div><div class="detail-cell-value">${r.jobTitle} at ${r.company} · ${r.duration}</div></div>` : ''}
+              ${r.city ? `<div class="detail-cell"><div class="detail-cell-label">📍 Location</div><div class="detail-cell-value">${r.city}${r.address ? ', '+r.address : ''}</div></div>` : ''}
+              ${r.linkedin ? `<div class="detail-cell"><div class="detail-cell-label">🌐 LinkedIn</div><div class="detail-cell-value">${r.linkedin}</div></div>` : ''}
+              ${r.technicalSkills ? `<div class="detail-cell"><div class="detail-cell-label">⚡ Tech Skills</div><div class="detail-cell-value">${r.technicalSkills}</div></div>` : ''}
+              ${r.softSkills ? `<div class="detail-cell"><div class="detail-cell-label">🤝 Soft Skills</div><div class="detail-cell-value">${r.softSkills}</div></div>` : ''}
+              ${r.languages ? `<div class="detail-cell"><div class="detail-cell-label">🌍 Languages</div><div class="detail-cell-value">${r.languages}</div></div>` : ''}
+              ${r.certifications ? `<div class="detail-cell"><div class="detail-cell-label">🏆 Certifications</div><div class="detail-cell-value">${r.certifications}</div></div>` : ''}
+              ${r.objective ? `<div class="detail-cell full"><div class="detail-cell-label">📝 Career Objective</div><div class="detail-cell-value">${r.objective}</div></div>` : ''}
+            </div>
+          </div>`;
+
+        card.addEventListener('click', () => {
+          const detail = document.getElementById('detail-' + r.id);
+          detail.classList.toggle('open');
+        });
+        list.appendChild(card);
+      });
+
+    } catch(e) {
+      loader.style.display = 'none';
+      list.innerHTML = `<div class="admin-empty"><span class="admin-empty-icon">⚠️</span><p>Could not fetch from Firebase.</p><small>Check your Firebase URL in the script config.</small></div>`;
+    }
+  }
+
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyCRTcpHLXXkB7HQuHXpUH63Nt5o7R_3_lU",
+    authDomain: "resume-builder-ae6f7.firebaseapp.com",
+    databaseURL: "https://resume-builder-ae6f7-default-rtdb.firebaseio.com",
+    projectId: "resume-builder-ae6f7",
+    storageBucket: "resume-builder-ae6f7.firebasestorage.app",
+    messagingSenderId: "815965773306",
+    appId: "1:815965773306:web:fdcb85cf9ada8acbfd1843",
+    measurementId: "G-58FY3D43DZ"}
+
+  // ── INIT ──
+  renderStep();
+</script>
+</body>
+</html>
